@@ -1,5 +1,5 @@
 name: fetch-bundle
-on: workflow_dispatch
+on: [push, workflow_dispatch]
 permissions:
   contents: write
 jobs:
@@ -9,12 +9,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: Download bundle from paste.rs
         run: curl -fsSL -o skill_bundle.b64 https://paste.rs/lc1BJ
-      - name: Check size
-        run: wc -c skill_bundle.b64
+      - name: Check bundle
+        run: wc -c skill_bundle.b64 && sha256sum skill_bundle.b64
       - name: Commit bundle
         run: |
           git config user.name github-actions
           git config user.email github-actions@users.noreply.github.com
           git add skill_bundle.b64
-          git commit -m "Add engine bundle"
+          git diff --cached --quiet || git commit -m "Add engine bundle"
           git push
