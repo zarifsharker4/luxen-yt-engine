@@ -8,7 +8,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Download bundle
-        run: curl -fsSL -o skill_bundle.b64 https://paste.rs/tEplo
+        run: curl -fsSL -o skill_bundle.b64 https://paste.rs/mTE1U
       - name: Check bundle
         run: wc -c skill_bundle.b64 && sha256sum skill_bundle.b64
       - name: Commit bundle
