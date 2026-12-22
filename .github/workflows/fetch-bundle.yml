@@ -1,20 +1,29 @@
-name: fetch-bundle
-on: [push, workflow_dispatch]
+name: Build skill bundle
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'parts/**'
+      - '.github/workflows/fetch-bundle.yml'
+  workflow_dispatch:
+
 permissions:
   contents: write
+
 jobs:
-  fetch:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Download bundle
-        run: curl -fsSL -o skill_bundle.b64 https://paste.rs/mTE1U
-      - name: Check bundle
-        run: wc -c skill_bundle.b64 && sha256sum skill_bundle.b64
-      - name: Commit bundle
+      - name: Assemble skill_bundle.b64 from parts/
         run: |
-          git config user.name github-actions
-          git config user.email github-actions@users.noreply.github.com
+          cat parts/part*.txt | tr -d '\r\n' > skill_bundle.b64
+          echo "bytes: $(wc -c < skill_bundle.b64)"
+      - name: Commit
+        run: |
+          git config user.name "bundle-bot"
+          git config user.email "bundle-bot@users.noreply.github.com"
           git add skill_bundle.b64
-          git diff --cached --quiet || git commit -m "Update engine bundle"
+          git diff --cached --quiet || git commit -m "Update skill_bundle.b64 from parts/"
           git push
